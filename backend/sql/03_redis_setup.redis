@@ -1,0 +1,23 @@
+# ============================================================================
+# Paseo Perruno - Estructura y Seguridad ACL (Redis NoSQL Clave-Valor)
+# ============================================================================
+# Modelo de claves (prefijo paseo:):
+#   paseo:walker:{id}           -> HASH   (perfil y contadores)
+#   paseo:walker:byname         -> HASH   (nombre -> id, unicidad con HSETNX)
+#   paseo:walker:{id}:walks     -> ZSET   (índice de paseos por timestamp)
+#   paseo:walk:{id}             -> HASH   (detalle de paseo)
+#   paseo:walker:{id}:badges    -> SET    (insignias)
+#   paseo:walker:{id}:streak    -> HASH   (racha, TTL 48h)
+#   paseo:session:{token}       -> STRING (sesión -> walkerId, TTL 30d)
+#   paseo:cooldown:{id}         -> STRING (anti-farmeo SET NX EX 20s)
+#   paseo:lb:global             -> ZSET   (ranking global)
+#   paseo:lb:week:{YYYY-Wnn}    -> ZSET   (ranking semanal, TTL 21d)
+#   paseo:challenge:{YYYY-MM-DD}-> HASH   (reto diario, TTL 36h)
+#   paseo:challenge:{day}:done  -> SET    (completado, TTL 36h)
+
+# Seguridad ACL (principio de mínimo privilegio):
+# Usuario para la API: solo acceso a claves paseo:* y comandos necesarios
+ACL SETUSER paseo_api on >Cambiar_Password_Redis_2026! ~paseo:* +@read +@write +@hash +@set +@sortedset +@string +@transaction +ping -flushall -flushdb -config -shutdown
+
+# Usuario de solo lectura para respaldos / monitoreo
+ACL SETUSER paseo_backup on >Cambiar_Backup_Redis_2026! ~paseo:* +@read +keys +scan +dump +ping -@write -@admin

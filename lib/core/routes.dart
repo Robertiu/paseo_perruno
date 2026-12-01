@@ -7,5 +7,6 @@ abstract final class AppRoutes {
   static const form = '/nuevo';
   static const profile = '/perfil';
   static const ranking = '/ranking';
+  static const dogs = '/perros';
   static const about = '/acerca';
 }
